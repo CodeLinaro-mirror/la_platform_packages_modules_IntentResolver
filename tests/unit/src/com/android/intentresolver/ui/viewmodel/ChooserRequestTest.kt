@@ -25,6 +25,7 @@ import android.content.Intent.EXTRA_CHOOSER_ADDITIONAL_CONTENT_URI
 import android.content.Intent.EXTRA_CHOOSER_FOCUSED_ITEM_POSITION
 import android.content.Intent.EXTRA_INTENT
 import android.content.Intent.EXTRA_REFERRER
+import android.content.Intent.URI_INTENT_SCHEME
 import android.net.Uri
 import android.service.chooser.Flags
 import androidx.core.net.toUri
@@ -37,6 +38,7 @@ import com.android.intentresolver.validation.Importance
 import com.android.intentresolver.validation.Invalid
 import com.android.intentresolver.validation.NoValue
 import com.android.intentresolver.validation.Valid
+import com.android.intentresolver.validation.ValueIsWrongType
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
@@ -293,5 +295,23 @@ class ChooserRequestTest {
         result as Valid<ChooserRequest>
 
         assertThat(result.value.metadataText).isEqualTo(metadataText)
+    }
+
+    @Test
+    fun testRequest_extraIntentAsUri_isInvalid() {
+        val uri = Intent(ACTION_SEND).toUri(URI_INTENT_SCHEME).toUri()
+        val model =
+            createActivityModel(targetIntent = null).apply { intent.putExtra(EXTRA_INTENT, uri) }
+
+        val result = readChooserRequest(model, fakeChooserServiceFlags)
+
+        assertThat(result).isInstanceOf(Invalid::class.java)
+        assertThat(
+                (result as Invalid<ChooserRequest>)
+                    .errors
+                    .filterIsInstance<ValueIsWrongType>()
+                    .filter { it.key == EXTRA_INTENT }
+            )
+            .isNotEmpty()
     }
 }

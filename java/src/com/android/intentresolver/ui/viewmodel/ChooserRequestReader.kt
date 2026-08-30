@@ -50,7 +50,6 @@ import com.android.intentresolver.ui.model.ActivityModel
 import com.android.intentresolver.util.hasValidIcon
 import com.android.intentresolver.validation.Validation
 import com.android.intentresolver.validation.ValidationResult
-import com.android.intentresolver.validation.types.IntentOrUri
 import com.android.intentresolver.validation.types.array
 import com.android.intentresolver.validation.types.value
 import com.android.intentresolver.validation.validateFrom
@@ -71,7 +70,7 @@ fun readChooserRequest(
     val extras = model.intent.extras ?: Bundle()
     @Suppress("DEPRECATION")
     return validateFrom(extras::get) {
-        val targetIntent = required(IntentOrUri(EXTRA_INTENT)).maybeAddSendActionFlags()
+        val targetIntent = required(value<Intent>(EXTRA_INTENT)).maybeAddSendActionFlags()
 
         val isSendAction = targetIntent.hasSendAction()
 
