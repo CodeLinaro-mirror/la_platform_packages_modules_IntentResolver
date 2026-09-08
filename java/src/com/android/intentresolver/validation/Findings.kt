@@ -15,6 +15,7 @@
  */
 package com.android.intentresolver.validation
 
+import android.net.Uri
 import android.util.Log
 import com.android.intentresolver.validation.Importance.CRITICAL
 import com.android.intentresolver.validation.Importance.WARNING
@@ -46,10 +47,7 @@ private fun formatMessage(key: String? = null, msg: String) = buildString {
     append(msg)
 }
 
-data class IgnoredValue(
-    val key: String,
-    val reason: String,
-) : Finding {
+data class IgnoredValue(val key: String, val reason: String) : Finding {
     override val importance = WARNING
 
     override val message: String
@@ -70,7 +68,7 @@ data class NoValue(
                     "expected value of ${allowedType.simpleName}, " + "but no value was present"
                 } else {
                     "no ${allowedType.simpleName} value present"
-                }
+                },
             )
 }
 
@@ -79,7 +77,7 @@ data class WrongElementType(
     override val importance: Importance,
     val container: KClass<*>,
     val actualType: KClass<*>,
-    val expectedType: KClass<*>
+    val expectedType: KClass<*>,
 ) : Finding {
     override val message: String
         get() =
@@ -87,7 +85,7 @@ data class WrongElementType(
                 key,
                 "${container.simpleName} expected with elements of " +
                     "${expectedType.simpleName} " +
-                    "but found ${actualType.simpleName} values instead"
+                    "but found ${actualType.simpleName} values instead",
             )
 }
 
@@ -103,18 +101,30 @@ data class ValueIsWrongType(
             formatMessage(
                 key,
                 "expected value of ${allowedTypes.map(KClass<*>::simpleName)} " +
-                    "but was ${actualType.simpleName}"
+                    "but was ${actualType.simpleName}",
             )
+}
+
+data class InvalidUri(
+    val key: String,
+    override val importance: Importance,
+    val actualUri: Uri,
+    val expectedScheme: String,
+) : Finding {
+    override val message: String
+        get() =
+            formatMessage(key, "expected URI with scheme '$expectedScheme' but was '$actualUri'")
 }
 
 data class UncaughtException(val thrown: Throwable, val key: String? = null) : Finding {
     override val importance: Importance
         get() = CRITICAL
+
     override val message: String
         get() =
             formatMessage(
                 key,
                 "An unhandled exception was caught during validation: " +
-                    thrown.stackTraceToString()
+                    thrown.stackTraceToString(),
             )
 }
