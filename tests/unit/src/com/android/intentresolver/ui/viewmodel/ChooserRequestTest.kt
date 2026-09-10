@@ -314,4 +314,36 @@ class ChooserRequestTest {
             )
             .isNotEmpty()
     }
+
+    @Test
+    fun testRequest_nonContentAdditionalContentUri_isDropped() {
+        fakeChooserServiceFlags.setFlag(Flags.FLAG_CHOOSER_PAYLOAD_TOGGLING, true)
+        val uri = Uri.parse("poc://org.pkg/path")
+        val model =
+            createActivityModel(targetIntent = Intent(ACTION_SEND)).apply {
+                intent.putExtra(EXTRA_CHOOSER_ADDITIONAL_CONTENT_URI, uri)
+            }
+
+        val result = readChooserRequest(model, fakeChooserServiceFlags)
+
+        assertThat(result).isInstanceOf(Valid::class.java)
+        val request = (result as Valid<ChooserRequest>).value
+        assertThat(request.additionalContentUri).isNull()
+    }
+
+    @Test
+    fun testRequest_contentAdditionalContentUri_isPreserved() {
+        fakeChooserServiceFlags.setFlag(Flags.FLAG_CHOOSER_PAYLOAD_TOGGLING, true)
+        val uri = Uri.parse("content://org.pkg/path")
+        val model =
+            createActivityModel(targetIntent = Intent(ACTION_SEND)).apply {
+                intent.putExtra(EXTRA_CHOOSER_ADDITIONAL_CONTENT_URI, uri)
+            }
+
+        val result = readChooserRequest(model, fakeChooserServiceFlags)
+
+        assertThat(result).isInstanceOf(Valid::class.java)
+        val request = (result as Valid<ChooserRequest>).value
+        assertThat(request.additionalContentUri).isEqualTo(uri)
+    }
 }
