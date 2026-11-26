@@ -15,6 +15,7 @@
  */
 package com.android.intentresolver.validation.types
 
+import android.net.Uri
 import com.android.intentresolver.validation.Validator
 
 inline fun <reified T : Any> value(key: String): Validator<T> {
@@ -24,3 +25,5 @@ inline fun <reified T : Any> value(key: String): Validator<T> {
 inline fun <reified T : Any> array(key: String): Validator<List<T>> {
     return ParceledArray(key, T::class)
 }
+
+fun contentUri(key: String): Validator<Uri> = ContentUriValue(key)
