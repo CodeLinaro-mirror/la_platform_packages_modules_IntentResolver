@@ -258,18 +258,9 @@ public class ChooserRequestParameters {
     }
 
     private static Intent parseTargetIntentExtra(@Nullable Parcelable targetParcelable) {
-        if (targetParcelable instanceof Uri) {
-            try {
-                targetParcelable = Intent.parseUri(targetParcelable.toString(),
-                        Intent.URI_INTENT_SCHEME);
-            } catch (URISyntaxException ex) {
-                throw new IllegalArgumentException("Failed to parse EXTRA_INTENT from URI", ex);
-            }
-        }
-
         if (!(targetParcelable instanceof Intent)) {
             throw new IllegalArgumentException(
-                    "EXTRA_INTENT is neither an Intent nor a Uri: " + targetParcelable);
+                    "EXTRA_INTENT is not an Intent: " + targetParcelable);
         }
 
         return ((Intent) targetParcelable);
