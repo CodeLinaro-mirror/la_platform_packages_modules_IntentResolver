@@ -53,8 +53,8 @@ import com.android.intentresolver.shared.model.ActivityModel
 import com.android.intentresolver.util.hasValidIcon
 import com.android.intentresolver.validation.Validation
 import com.android.intentresolver.validation.ValidationResult
-import com.android.intentresolver.validation.types.IntentOrUri
 import com.android.intentresolver.validation.types.array
+import com.android.intentresolver.validation.types.contentUri
 import com.android.intentresolver.validation.types.value
 import com.android.intentresolver.validation.validateFrom
 
@@ -83,7 +83,7 @@ fun readChooserRequest(
 ): ValidationResult<ChooserRequest> {
     @Suppress("DEPRECATION")
     return validateFrom(savedState::get) {
-        val targetIntent = required(IntentOrUri(EXTRA_INTENT)).maybeAddSendActionFlags()
+        val targetIntent = required(value<Intent>(EXTRA_INTENT)).maybeAddSendActionFlags()
 
         val isSendAction = targetIntent.hasSendAction()
 
@@ -136,7 +136,7 @@ fun readChooserRequest(
         val additionalContentUri: Uri?
         val focusedItemPos: Int
         if (isSendAction) {
-            additionalContentUri = optional(value<Uri>(EXTRA_CHOOSER_ADDITIONAL_CONTENT_URI))
+            additionalContentUri = optional(contentUri(EXTRA_CHOOSER_ADDITIONAL_CONTENT_URI))
             focusedItemPos = optional(value<Int>(EXTRA_CHOOSER_FOCUSED_ITEM_POSITION)) ?: 0
         } else {
             additionalContentUri = null
